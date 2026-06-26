@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Stone Mill — Sales Machine</title>
+<style>
+:root {
+--stone: #4a3f35;
+--granite: #7c6f63;
+--chalk: #f5f1ec;
+--cream: #ede8e1;
+--iron: #1e1a17;
+--ember: #c0392b;
+--moss: #4a7c59;
+--sand: #b8a99a;
+--gold: #c9a84c;
+--white: #ffffff;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+font-family: 'Georgia', serif;
+background: var(--iron);
+color: var(--chalk);
+min-height: 100vh;
+}
+.header {
+background: linear-gradient(135deg, var(--stone) 0%, var(--iron) 100%);
+border-bottom: 3px solid var(--gold);
+padding: 32px 24px 24px;
+text-align: center;
+}
+.header .eyebrow {
+font-family: 'Courier New', monospace;
+font-size: 11px;
+letter-spacing: 4px;
+color: var(--gold);
+text-transform: uppercase;
+margin-bottom: 12px;
+}
+.header h1 {
+font-size: clamp(24px, 5vw, 42px);
+font-weight: 700;
+color: var(--white);
+line-height: 1.1;
+margin-bottom: 8px;
+}
+.header .subtitle {
+color: var(--sand);
+font-size: 14px;
+font-style: italic;
+}
+.header-stats {
+display: flex;
+justify-content: center;
+gap: 32px;
+margin-top: 20px;
+flex-wrap: wrap;
+}
+.header-stat .val {
+font-family: 'Courier New', monospace;
+font-size: 18px;
+font-weight: 700;
+color: var(--gold);
+display: block;
+}
+.header-stat .lbl {
+font-family: 'Courier New', monospace;
+font-size: 9px;
+letter-spacing: 2px;
+color: var(--granite);
+text-transform: uppercase;
+}
+.tab-bar {
+display: flex;
+overflow-x: auto;
+background: var(--stone);
+border-bottom: 2px solid var(--granite);
+gap: 2px;
+padding: 0 8px;
+-webkit-overflow-scrolling: touch;
+}
+.tab-bar::-webkit-scrollbar { height: 4px; }
+.tab-bar::-webkit-scrollbar-thumb { background: var(--granite); border-radius: 2px; }
+.tab-btn {
+flex-shrink: 0;
+background: none;
+border: none;
+color: var(--sand);
+font-family: 'Courier New', monospace;
+font-size: 11px;
+letter-spacing: 2px;
+text-transform: uppercase;
+padding: 14px 16px;
+cursor: pointer;
+border-bottom: 3px solid transparent;
+transition: all 0.2s;
+white-space: nowrap;
+}
+.tab-btn:hover { color: var(--chalk); }
+.tab-btn.active {
+color: var(--gold);
+border-bottom-color: var(--gold);
+}
+.panel { display: none; padding: 24px 16px 48px; max-width: 900px; margin: 0 auto; }
+.panel.active { display: block; }
+.section-head {
+margin: 32px 0 16px;
+display: flex;
+align-items: center;
+gap: 12px;
+}
+.section-head .icon { font-size: 20px; }
+.section-head h2 {
+font-size: 18px;
+color: var(--gold);
+font-family: 'Courier New', monospace;
+letter-spacing: 2px;
+text-transform: uppercase;
+}
+.divider {
+flex: 1;
+height: 1px;
+background: var(--granite);
+opacity: 0.4;
+}
+.card {
+background: rgba(255,255,255,0.04);
+border: 1px solid var(--granite);
+border-left: 4px solid var(--gold);
+border-radius: 4px;
+padding: 20px;
+margin-bottom: 16px;
+}
+.card.red { border-left-color: var(--ember); }
+.card.green { border-left-color: var(--moss); }
+.card.sand { border-left-color: var(--sand); }
+.card h3 {
+font-size: 15px;
+color: var(--white);
+margin-bottom: 8px;
+font-family: 'Courier New', monospace;
+}
+.card p, .card li {
+font-size: 14px;
+color: var(--sand);
+line-height: 1.7;
+}
+.card ul { padding-left: 18px; margin-top: 8px; }
+.card .tag {
+display: inline-block;
+background: var(--stone);
+color: var(--gold);
+font-family: 'Courier New', monospace;
+font-size: 10px;
+letter-spacing: 2px;
+padding: 2px 8px;
+border-radius: 2px;
+margin-bottom: 8px;
+text-transform: uppercase;
+}
+.card .tag.red { color: var(--ember); }
+.card .tag.green { color: var(--moss); }
+.coach-box {
+background: rgba(192,57,43,0.1);
+border: 1px solid var(--ember);
+border-radius: 4px;
+padding: 20px;
+margin-bottom: 20px;
+}
+.coach-box .coach-label {
+font-family: 'Courier New', monospace;
+font-size: 10px;
+letter-spacing: 3px;
+color: var(--ember);
+text-transform: uppercase;
+margin-bottom: 10px;
+}
+.coach-box p {
+font-size: 14px;
+color: var(--chalk);
+line-height: 1.7;
+}
+.metrics {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+gap: 10px;
+margin: 20px 0;
+}
+.metric {
+background: rgba(255,255,255,0.04);
+border: 1px solid var(--granite);
+border-radius: 4px;
+padding: 14px 12px;
+text-align: center;
+}
+.metric .num {
+font-size: 22px;
+font-weight: 700;
+color: var(--gold);
+display: block;
+}
+.metric .label {
+font-family: 'Courier New', monospace;
+font-size: 9px;
+letter-spacing: 2px;
+color: var(--granite);
+text-transform: uppercase;
+margin-top: 4px;
+display: block;
+}
+/* STAGE CARDS */
+.stage-row {
+display: grid;
+grid-template-columns: 80px 1fr;
+gap: 16px;
+margin-bottom: 12px;
+cursor: pointer;
+}
+.stage-num {
+background: var(--stone);
+border: 2px solid var(--gold);
+color: var(--gold);
+font-family: 'Courier New', monospace;
+font-size: 11px;
+font-weight: 700;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+border-radius: 4px;
+flex-shrink: 0;
+padding: 10px 4px;
+text-align: center;
+line-height: 1.3;
+}
+.stage-num .stage-label { font-size: 9px; letter-spacing: 1px; color: var(--granite); margin-bottom: 4px; }
+.stage-num .stage-n { font-size: 22px; }
+.stage-summary {
+background: rgba(255,255,255,0.04);
+border: 1px solid var(--granite);
+border-radius: 4px;
+padding: 14px 16px;
+}
+.stage-summary h3 {
+font-family: 'Courier New', monospace;
+font-size: 13px;
+color: var(--white);
+margin-bottom: 4px;
+letter-spacing: 1px;
+}
+.stage-summary p { font-size: 13px; color: var(--granite); }
+.stage-detail {
+display: none;
+background: rgba(0,0,0,0.2);
+border: 1px solid var(--granite);
+border-top: none;
+border-radius: 0 0 4px 4px;
+padding: 20px;
+margin-top: -12px;
+margin-bottom: 16px;
+}
+.stage-detail.open { display: block; }
+.stage-detail h4 {
+font-family: 'Courier New', monospace;
+font-size: 11px;
+letter-spacing: 2px;
+color: var(--gold);
+text-transform: uppercase;
+margin: 16px 0 8px;
+}
+.stage-detail h4:first-child { margin-top: 0; }
+.stage-detail ul { padding-left: 18px; }
+.stage-detail li {
+font-size: 13px;
+color: var(--sand);
+line-height: 1.7;
+margin-bottom: 4px;
+}
+.stage-detail li strong { color: var(--chalk); }
+/* SEQUENCE BLOCKS */
+.seq-block {
+background: rgba(0,0,0,0.2);
+border: 1px solid var(--granite);
+border-radius: 4px;
+margin-bottom: 16px;
+overflow: hidden;
+}
+.seq-header {
+background: var(--stone);
+padding: 14px 18px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+cursor: pointer;
+}
+.seq-header h3 {
+font-family: 'Courier New', monospace;
+font-size: 12px;
+letter-spacing: 2px;
+color: var(--gold);
+text-transform: uppercase;
+}
+.seq-header .seq-tag {
+font-family: 'Courier New', monospace;
+font-size: 10px;
+color: var(--granite);
+}
+.seq-body {
+padding: 16px 18px;
+display: none;
+}
+.seq-body.open { display: block; }
+.seq-day {
+display: flex;
+gap: 14px;
+padding: 10px 0;
+border-bottom: 1px solid rgba(255,255,255,0.05);
+align-items: flex-start;
+}
+.seq-day:last-child { border-bottom: none; }
+.seq-day .day-badge {
+background: var(--stone);
+color: var(--gold);
+font-family: 'Courier New', monospace;
+font-size: 10px;
+padding: 3px 8px;
+border-radius: 2px;
+white-space: nowrap;
+flex-shrink: 0;
+margin-top: 2px;
+}
+.seq-day p {
+font-size: 13px;
+color: var(--sand);
+line-height: 1.6;
+}
+.seq-day p strong { color: var(--chalk); }
+/* TABLES */
+table {
+width: 100%;
+border-collapse: collapse;
+margin: 16px 0;
+font-size: 13px;
+}
+thead tr {
+background: var(--stone);
+}
+th {
+font-family: 'Courier New', monospace;
+font-size: 10px;
+letter-spacing: 1px;
+color: var(--gold);
+text-transform: uppercase;
+padding: 10px 12px;
+text-align: left;
+border-bottom: 2px solid var(--granite);
+}
+td {
+padding: 10px 12px;
+color: var(--sand);
+border-bottom: 1px solid rgba(255,255,255,0.05);
+line-height: 1.5;
+vertical-align: top;
+}
+td strong { color: var(--chalk); }
+tbody tr:hover { background: rgba(255,255,255,0.02); }
+/* MONTH BLOCKS */
+.month-block {
+background: rgba(0,0,0,0.2);
+border: 1px solid var(--granite);
+border-radius: 4px;
+margin-bottom: 12px;
+overflow: hidden;
+}
+.month-header {
+background: var(--stone);
+padding: 14px 18px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+cursor: pointer;
+}
+.month-header h3 {
+font-family: 'Courier New', monospace;
+font-size: 12px;
+letter-spacing: 2px;
+color: var(--gold);
+text-transform: uppercase;
+}
+.month-header .month-theme {
+font-size: 12px;
+color: var(--sand);
+font-style: italic;
+}
+.month-header .arrow { color: var(--sand); transition: transform 0.2s; }
+.month-header.open .arrow { transform: rotate(180deg); }
+.month-body { padding: 16px 18px; display: none; }
+.month-body.open { display: block; }
+.month-body li {
+font-size: 13px;
+color: var(--sand);
+line-height: 1.7;
+margin-bottom: 4px;
+}
+.month-body li strong { color: var(--chalk); }
+.month-body ul { padding-left: 18px; }
+/* ROLE CARDS */
+.role-card {
+background: rgba(255,255,255,0.04);
+border: 1px solid var(--granite);
+border-top: 3px solid var(--gold);
+border-radius: 4px;
+padding: 20px;
+margin-bottom: 16px;
+}
+.role-card.hire { border-top-color: var(--moss); }
+.role-card .role-title {
+font-family: 'Courier New', monospace;
+font-size: 12px;
+letter-spacing: 2px;
+color: var(--gold);
+text-transform: uppercase;
+margin-bottom: 4px;
+}
+.role-card.hire .role-title { color: var(--moss); }
+.role-card .role-who {
+font-size: 13px;
+color: var(--granite);
+margin-bottom: 12px;
+font-style: italic;
+}
+.role-card ul { padding-left: 18px; }
+.role-card li {
+font-size: 13px;
+color: var(--sand);
+line-height: 1.7;
+margin-bottom: 4px;
+}
+/* PILLAR CARDS */
+.pillar-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+gap: 12px;
+margin: 16px 0;
+}
+.pillar {
+background: rgba(255,255,255,0.04);
+border: 1px solid var(--granite);
+border-top: 3px solid var(--gold);
+border-radius: 4px;
+padding: 18px;
+}
+.pillar .p-num {
+font-family: 'Courier New', monospace;
+font-size: 10px;
+letter-spacing: 2px;
+color: var(--granite);
+text-transform: uppercase;
+margin-bottom: 6px;
+}
+.pillar h3 {
+font-size: 15px;
+color: var(--white);
+margin-bottom: 8px;
+}
+.pillar p { font-size: 13px; color: var(--sand); line-height: 1.6; }
+/* EMAIL SEQUENCE STYLING */
+.email-card {
+background: rgba(0,0,0,0.25);
+border: 1px solid var(--granite);
+border-radius: 4px;
+margin-bottom: 16px;
+overflow: hidden;
+}
+.email-card-header {
+background: rgba(201,168,76,0.08);
+border-bottom: 1px solid var(--granite);
+padding: 14px 18px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+cursor: pointer;
+}
+.email-card-header h3 {
+font-family: 'Courier New', monospace;
+font-size: 12px;
+letter-spacing: 2px;
+color: var(--gold);
+text-transform: uppercase;
+}
+.email-card-header .trigger-tag {
+font-family: 'Courier New', monospace;
+font-size: 10px;
+color: var(--granite);
+background: var(--stone);
+padding: 2px 8px;
+border-radius: 2px;
+}
+.email-card-body { padding: 18px; display: none; }
+.email-card-body.open { display: block; }
+.subject-options {
+margin-bottom: 16px;
+}
+.subject-options .so-label {
+font-family: 'Courier New', monospace;
+font-size: 10px;
+letter-spacing: 2px;
+color: var(--granite);
+text-transform: uppercase;
+margin-bottom: 8px;
+}
+.subject-option {
+background: var(--stone);
+border-left: 3px solid var(--granite);
+padding: 8px 12px;
+margin-bottom: 6px;
+font-size: 13px;
+color: var(--sand);
+border-radius: 0 3px 3px 0;
+}
+.subject-option.preferred {
+border-left-color: var(--gold);
+color: var(--chalk);
+}
+.email-variants {
+display: flex;
+gap: 8px;
+margin-bottom: 12px;
+flex-wrap: wrap;
+}
+.variant-btn {
+background: var(--stone);
+border: 1px solid var(--granite);
+color: var(--sand);
+font-family: 'Courier New', monospace;
+font-size: 10px;
+letter-spacing: 1px;
+padding: 6px 12px;
+border-radius: 2px;
+cursor: pointer;
+text-transform: uppercase;
+transition: all 0.2s;
+}
+.variant-btn.active {
+border-color: var(--gold);
+color: var(--gold);
+}
+.email-body-text {
+background: rgba(0,0,0,0.2);
+border: 1px solid var(--granite);
+border-radius: 4px;
+padding: 16px;
+font-size: 13px;
+color: var(--sand);
+line-height: 1.8;
+white-space: pre-line;
+}
+.email-body-text.hidden { display: none; }
+.sig {
+color: var(--granite);
+font-size: 12px;
+margin-top: 12px;
+padding-top: 12px;
+border-top: 1px solid rgba(255,255,255,0.06);
+}
+@media (max-width: 600px) {
+.stage-row { grid-template-columns: 60px 1fr; }
+.pillar-grid { grid-template-columns: 1fr; }
+.header-stats { gap: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+<div class="eyebrow">The Stone Mill, Inc. — Internal Strategy</div>
+<h1>The Sales <em>Machine</em></h1>
+<div class="subtitle">A Roff-Marsh division-of-labor system built for Michigan natural stone. One person running it now. A full team running it by November.</div>
+<div class="header-stats">
+<div class="header-stat"><span class="val">$1.7M → $120M</span><span class="lbl">Target Revenue</span></div>
+<div class="header-stat"><span class="val">Roff-Marsh</span><span class="lbl">Framework</span></div>
+<div class="header-stat"><span class="val">HubSpot + Cold Call</span><span class="lbl">Tools</span></div>
+<div class="header-stat"><span class="val">Nov 2026</span><span class="lbl">Foundation Target</span></div>
+</div>
+</div>
+
+<div class="tab-bar">
+<button class="tab-btn active" onclick="showTab('philosophy', this)">Philosophy</button>
+<button class="tab-btn" onclick="showTab('machine', this)">The Machine</button>
+<button class="tab-btn" onclick="showTab('hubspot', this)">HubSpot Setup</button>
+<button class="tab-btn" onclick="showTab('email', this)">Email Sequences</button>
+<button class="tab-btn" onclick="showTab('content', this)">Content Engine</button>
+<button class="tab-btn" onclick="showTab('roles', this)">Roles</button>
+<button class="tab-btn" onclick="showTab('november', this)">To November</button>
+<button class="tab-btn" onclick="showTab('metrics', this)">Metrics</button>
+</div>
+
+<!-- ===== PHILOSOPHY ===== -->
+<div class="panel active" id="tab-philosophy">
+
+<div class="coach-box" style="margin-top:24px">
+<div class="coach-label">What Justin Roff-Marsh Actually Said // The Machine</div>
+<p>Roff-Marsh's core argument is that most B2B companies run sales the wrong way — they let salespeople manage their own time, chase their own leads, and decide their own priorities. The result is wasted effort, inconsistency, and a business that depends on a few heroic individuals instead of a system.<br><br>
+<strong>The central idea:</strong> Sales should be engineered like a factory. Marketing generates and warms leads. A sales process coordinator manages scheduling and admin. Salespeople do one thing only — have qualified conversations and advance deals. Everything else is waste.<br><br>
+For The Stone Mill right now, <strong>Steve is running all three roles.</strong> That's not a failure — it's Phase 1. The machine gets built with one person so you understand every moving part before you hire into them.</p>
+</div>
+
+<div class="section-head"><span class="icon">🏛️</span><h2>The Three Pillars</h2><div class="divider"></div></div>
+<div class="pillar-grid">
+<div class="pillar">
+<div class="p-num">Pillar 1</div>
+<h3>Proactive Outbound</h3>
+<p>You go to the market — don't wait for it. The cold call system is the engine. The contact list is the fuel. HubSpot is the transmission.</p>
+</div>
+<div class="pillar">
+<div class="p-num">Pillar 2</div>
+<h3>Content as Salesperson</h3>
+<p>Between your calls, content does the warming. Project photos, stone education, installation stories. It keeps you in the prospect's orbit without requiring your time.</p>
+</div>
+<div class="pillar">
+<div class="p-num">Pillar 3</div>
+<h3>Scheduled Cadence</h3>
+<p>Every contact has a next step with a date. No open-ended follow-ups. The machine runs on scheduled actions — not mood or memory.</p>
+</div>
+</div>
+
+<div class="section-head"><span class="icon">🪨</span><h2>Why This Works for Stone</h2><div class="divider"></div></div>
+<div class="card">
+<p>Natural stone is a specification product in a relationship business. Builders and architects don't buy stone the first time they hear about it — they buy it when a project with stone is on the board and The Stone Mill is the first name that comes to mind. The machine's job is to make sure that happens.</p>
+<ul>
+<li><strong>Sales cycle reality:</strong> 3–18 months from first contact to first order. Most builders have 2–4 stone-eligible projects per year. Your pipeline needs to be 12 months deep at all times.</li>
+<li><strong>Specification advantage:</strong> Once a builder specifies your stone on one project, the default is to use it again. First sale is the hardest. Every sale after that is easier.</li>
+</ul>
+</div>
+
+</div>
+
+<!-- ===== THE MACHINE ===== -->
+<div class="panel" id="tab-machine">
+
+<div class="coach-box" style="margin-top:24px">
+<div class="coach-label">Five Stages — Click Any Stage for Detail</div>
+<p>The Stone Mill Sales Machine has five stages. Every prospect enters at Stage 1 and the machine's job is to move them forward.</p>
+</div>
+
+<!-- Stage 01 -->
+<div class="stage-row" onclick="toggleStage('s01')">
+<div class="stage-num"><span class="stage-label">STAGE</span><span class="stage-n">01</span></div>
+<div class="stage-summary"><h3>Identify &amp; Load</h3><p>Contact list → HubSpot. Research qualifies.</p></div>
+</div>
+<div class="stage-detail" id="s01">
+<h4>What Happens</h4>
+<ul>
+<li>Pull targets from the Cowork research list</li>
+<li>Verify company is active, custom/luxury</li>
+<li>Find the right contact (design coordinator, owner)</li>
+<li>Create contact + company in HubSpot</li>
+<li>Set initial deal stage to "Target — Not Yet Contacted"</li>
+<li>Tag with territory and customer type</li>
+</ul>
+<h4>HubSpot Actions</h4>
+<ul>
+<li>Create Contact record</li>
+<li>Create Company record, link contact</li>
+<li>Set deal stage: <em>01 — Target</em></li>
+<li>Add to sequence: Cold Outreach</li>
+<li>Schedule first call task (Day 1)</li>
+<li>Note: source = Cowork research list</li>
+</ul>
+<h4>Qualify Before Loading</h4>
+<ul>
+<li>Custom or luxury homes ($800K+)</li>
+<li>Active portfolio, recent projects</li>
+<li>In-house design or specifies materials</li>
+<li>Michigan, Ohio, or Indiana market</li>
+<li>Has used stone, brick, or masonry (ideal)</li>
+<li>Not already a Stone Mill customer</li>
+</ul>
+</div>
+
+<!-- Stage 02 -->
+<div class="stage-row" onclick="toggleStage('s02')">
+<div class="stage-num"><span class="stage-label">STAGE</span><span class="stage-n">02</span></div>
+<div class="stage-summary"><h3>First Contact</h3><p>Cold call + email. Gatekeeper to decision-maker.</p></div>
+</div>
+<div class="stage-detail" id="s02">
+<h4>What Happens</h4>
+<ul>
+<li>Cold call using the Stone Mill script</li>
+<li>Gatekeeper → get name → get to decision-maker</li>
+<li>Position statement + disrupt question</li>
+<li>Goal: name, 60-second conversation, or next step</li>
+<li>Follow-up email same day if left voicemail</li>
+<li>Up to 7 attempts over 3 weeks before pause</li>
+</ul>
+<h4>HubSpot Actions</h4>
+<ul>
+<li>Log every call attempt as Activity</li>
+<li>Update contact name if gatekeeper gave it</li>
+<li>Move to <em>02 — Contacted</em> on first conversation</li>
+<li>Create follow-up task after each attempt</li>
+<li>Enroll in email sequence if no answer after 3 calls</li>
+<li>Mark "Unresponsive" after 7 attempts — revisit in 60 days</li>
+</ul>
+<h4>Tools Used</h4>
+<ul>
+<li>Cold Call Playbook</li>
+<li>Blount 7-touch follow-up cadence</li>
+<li>HubSpot call logging</li>
+<li>HubSpot email sequence (intro email + brochure)</li>
+<li>Stone Mill one-page digital brochure (email attachment)</li>
+<li>LinkedIn connection request (parallel)</li>
+</ul>
+</div>
+
+<!-- Stage 03 -->
+<div class="stage-row" onclick="toggleStage('s03')">
+<div class="stage-num"><span class="stage-label">STAGE</span><span class="stage-n">03</span></div>
+<div class="stage-summary"><h3>Sample &amp; Nurture</h3><p>Physical samples sent. Content keeps you warm.</p></div>
+</div>
+<div class="stage-detail" id="s03">
+<h4>What Happens</h4>
+<ul>
+<li>Sample box ships to design team or principal</li>
+<li>Personal note included (handwritten or typed, Stone Mill voice)</li>
+<li>Follow-up call 5 days after samples arrive</li>
+<li>Monthly content touches keep Stone Mill visible</li>
+<li>This stage can last 3–12 months — that's normal</li>
+<li>Goal: wait for a project to come online</li>
+</ul>
+<h4>HubSpot Actions</h4>
+<ul>
+<li>Move to <em>03 — Samples Sent</em></li>
+<li>Log sample shipment date + address</li>
+<li>Set task: call 5 days post-delivery</li>
+<li>Enroll in nurture email sequence (monthly)</li>
+<li>Set 30-day recurring check-in task</li>
+<li>Track: any new project mentioned? Update notes.</li>
+</ul>
+<h4>Nurture Content (monthly)</h4>
+<ul>
+<li>Project photo: recent Stone Mill install</li>
+<li>"Stone of the month" — one product, one story</li>
+<li>Builder/architect feature (social proof)</li>
+<li>Seasonal: outdoor living, fireplace season, etc.</li>
+<li>Short industry insight: design trends, Houzz data</li>
+<li>Personal check-in: "Starting anything new?"</li>
+</ul>
+</div>
+
+<!-- Stage 04 -->
+<div class="stage-row" onclick="toggleStage('s04')">
+<div class="stage-num"><span class="stage-label">STAGE</span><span class="stage-n">04</span></div>
+<div class="stage-summary"><h3>Qualified Conversation</h3><p>Project on the board. Needs discussion. Spec begins.</p></div>
+</div>
+<div class="stage-detail" id="s04">
+<h4>What Triggers This Stage</h4>
+<ul>
+<li>They mention a specific project coming up</li>
+<li>They ask about pricing, availability, lead time</li>
+<li>They invite you to a selections meeting</li>
+<li>They ask for a specific stone recommendation</li>
+<li>Design coordinator reaches back out proactively</li>
+</ul>
+<h4>What Happens</h4>
+<ul>
+<li>Project scoping: sq footage, application, timeline</li>
+<li>Bring the right samples or showroom visit</li>
+<li>Proposal or quote generated</li>
+<li>Answer spec questions (installation, thickness, frost)</li>
+<li>Involve mason/installer relationship if needed</li>
+<li>Keep in close contact — weekly at this stage</li>
+</ul>
+<h4>HubSpot Actions</h4>
+<ul>
+<li>Move to <em>04 — Active Opportunity</em></li>
+<li>Create Deal with estimated value</li>
+<li>Log project details: sq ft, application, close date</li>
+<li>Set weekly follow-up tasks</li>
+<li>Attach quote/proposal to deal record</li>
+<li>Flag: expected order date</li>
+</ul>
+</div>
+
+<!-- Stage 05 -->
+<div class="stage-row" onclick="toggleStage('s05')">
+<div class="stage-num" style="border-color:var(--moss); color:var(--moss)"><span class="stage-label">STAGE</span><span class="stage-n">05</span></div>
+<div class="stage-summary"><h3>Close &amp; Retain</h3><p>First order. Installation support. Referral cycle starts.</p></div>
+</div>
+<div class="stage-detail" id="s05">
+<h4>First Order</h4>
+<ul>
+<li>Process order, confirm delivery timeline</li>
+<li>Check in mid-project: any issues, additions?</li>
+<li>Post-install: get a photo for the portfolio</li>
+<li>Ask for a testimonial or project story</li>
+<li>Move to <em>05 — Customer (Active)</em> in HubSpot</li>
+</ul>
+<h4>Retention Machine</h4>
+<ul>
+<li>Quarterly personal call: "Starting anything new?"</li>
+<li>Continue on nurture email sequence</li>
+<li>First to know about new stone additions</li>
+<li>Invite to quarry or showroom when relevant</li>
+<li>Track: average orders per year, product mix</li>
+</ul>
+<h4>Referral Activation</h4>
+<ul>
+<li>"Who else builds at this level that should know us?"</li>
+<li>Ask after the install photo — when they're proud</li>
+<li>Offer referral recognition (not a formal program — just gratitude)</li>
+<li>Load referred names directly into Stage 01</li>
+<li>Tag referral source in HubSpot contact record</li>
+</ul>
+</div>
+
+</div>
+
+<!-- ===== HUBSPOT SETUP ===== -->
+<div class="panel" id="tab-hubspot">
+
+<div class="section-head" style="margin-top:24px"><span class="icon">🔧</span><h2>Your 7-Stage Deal Pipeline</h2><div class="divider"></div></div>
+<p style="color:var(--sand); font-size:13px; margin-bottom:16px;">Set these up exactly in your HubSpot pipeline. Never skip a stage — the data tells the story of your machine's health.</p>
+<table>
+<thead><tr><th>#</th><th>Name</th><th>Entry Trigger</th><th>Required Action</th><th>Exit Condition</th></tr></thead>
+<tbody>
+<tr><td>01</td><td><strong>Target</strong></td><td>Added from contact list</td><td>Create contact + company. Schedule first call.</td><td>First call attempt made</td></tr>
+<tr><td>02</td><td><strong>Contacted</strong></td><td>First live conversation</td><td>Log call notes. Get decision-maker name.</td><td>Samples requested or shipped</td></tr>
+<tr><td>03</td><td><strong>Samples Sent</strong></td><td>Sample box shipped</td><td>Log ship date. Set 5-day follow-up. Enroll in nurture.</td><td>Active project mentioned</td></tr>
+<tr><td>04</td><td><strong>Active Opportunity</strong></td><td>Specific project on the spec</td><td>Create Deal. Estimate value. Weekly contact.</td><td>PO received or verbal commitment</td></tr>
+<tr><td>05</td><td><strong>Closed — Won</strong></td><td>Order placed</td><td>Fulfill order. Get install photo. Ask for referral.</td><td>Project complete, customer retained</td></tr>
+<tr><td>06</td><td><strong>Closed — Lost</strong></td><td>Project lost or cancelled</td><td>Log reason. Set 90-day re-engage task.</td><td>Re-enter at Stage 03 on next project</td></tr>
+<tr><td>07</td><td><strong>Customer (Repeat)</strong></td><td>Second order placed</td><td>Quarterly check-ins. First look at new products.</td><td>Ongoing — never exits</td></tr>
+</tbody>
+</table>
+
+<div class="section-head"><span class="icon">📋</span><h2>Custom Properties to Add</h2><div class="divider"></div></div>
+<p style="color:var(--sand); font-size:13px; margin-bottom:12px;">Add under Settings → Properties. These don't exist by default.</p>
+
+<div class="card">
+<h3>Contact Properties</h3>
+<table>
+<thead><tr><th>Property Name</th><th>Type</th></tr></thead>
+<tbody>
+<tr><td>Customer Type</td><td>Dropdown: Builder / Architect / Designer / Mason / Homeowner</td></tr>
+<tr><td>Decision Role</td><td>Dropdown: Owner / Design Coord / Project Mgr / Interior Designer</td></tr>
+<tr><td>Territory</td><td>Dropdown: Michigan / Ohio / Indiana / Other</td></tr>
+<tr><td>Samples Sent Date</td><td>Date</td></tr>
+<tr><td>Has Stone Portfolio</td><td>Checkbox</td></tr>
+<tr><td>Source</td><td>Dropdown: Cold Call / Referral / Research / Inbound</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="card">
+<h3>Deal Properties</h3>
+<table>
+<thead><tr><th>Property Name</th><th>Type</th></tr></thead>
+<tbody>
+<tr><td>Project Application</td><td>Dropdown: Exterior / Feature Wall / Fireplace / Outdoor / Mixed</td></tr>
+<tr><td>Estimated Sq Footage</td><td>Number</td></tr>
+<tr><td>Stone Product</td><td>Text</td></tr>
+<tr><td>Install Timeline</td><td>Date</td></tr>
+<tr><td>Referred By</td><td>Contact lookup</td></tr>
+<tr><td>Install Photo Received</td><td>Checkbox</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="section-head"><span class="icon">👁️</span><h2>HubSpot Views to Create</h2><div class="divider"></div></div>
+<div class="card">
+<ul>
+<li><strong>"My Hot Pipeline"</strong> — Stage 04, sorted by close date</li>
+<li><strong>"Samples Out — No Response"</strong> — Stage 03, last touch 30+ days</li>
+<li><strong>"Today's Calls"</strong> — Tasks due today, type = Call</li>
+<li><strong>"Uncontacted This Week"</strong> — Stage 01, no activity 7 days</li>
+<li><strong>"Customers — Quarterly Due"</strong> — Stage 07, last touch 90+ days</li>
+<li><strong>"Lost — Re-Engage"</strong> — Stage 06, last touch 90+ days</li>
+</ul>
+</div>
+
+</div>
+
+<!-- ===== EMAIL SEQUENCES ===== -->
+<div class="panel" id="tab-email">
+
+<div class="coach-box" style="margin-top:24px">
+<div class="coach-label">Blount 7-Touch Cadence — Three Sequences</div>
+<p>These email sequences run through HubSpot. Sequence 1 runs in Stage 01–02 (cold outreach). Sequence 2 runs in Stage 03 (nurture). Sequence 3 runs post-sale in Stages 05–07. Every email uses the Stone Mill digital brochure as the attachment for Sequence 1.</p>
+</div>
+
+<!-- Sequence 1 -->
+<div class="section-head"><span class="icon">📧</span><h2>Sequence 1 — Cold Outreach</h2><div class="divider"></div></div>
+<p style="color:var(--granite); font-size:12px; font-family:'Courier New',monospace; letter-spacing:1px; margin-bottom:16px;">STAGE 01 → 02 · TRIGGER: NO ANSWER AFTER 3 CALLS</p>
+
+<div class="email-card">
+<div class="email-card-header" onclick="toggleEmail('e1a')">
+<h3>Day 2 — Intro Email</h3>
+<span class="trigger-tag">After voicemail Day 1</span>
+</div>
+<div class="email-card-body" id="e1a">
+<div class="subject-options">
+<div class="so-label">Subject Line Options</div>
+<div class="subject-option preferred">★ [First Name] — question about your stone sourcing</div>
+<div class="subject-option">Quick question, [First Name]</div>
+<div class="subject-option">Michigan stone for your next project</div>
+<div class="subject-option">Local stone source — no middleman</div>
+<div class="subject-option">Built here. Shipped to your site.</div>
+</div>
+<div class="email-body-text">Hi [First Name],
+
+I'm Steve Miller, founder of The Stone Mill. We quarry and process natural stone right here in Michigan and supply custom home builders who want a reliable source they can count on project after project. I've attached our brochure. Would you have 15 minutes this week to take a look together?
+
+Steve Miller
+The Stone Mill, Inc.
+(616) 835-5289</div>
+</div>
+</div>
+
+<div class="email-card">
+<div class="email-card-header" onclick="toggleEmail('e1b')">
+<h3>Day 8 — Brochure Follow-Up</h3>
+<span class="trigger-tag">Opened Day 2 email, no reply</span>
+</div>
+<div class="email-card-body" id="e1b">
+<div class="subject-options">
+<div class="so-label">Subject Line Options</div>
+<div class="subject-option preferred">★ Did you get a chance to look at the brochure?</div>
+<div class="subject-option">Still worth 15 minutes?</div>
+<div class="subject-option">Michigan stone — built for projects like yours</div>
+<div class="subject-option">A quick note from Steve at The Stone Mill</div>
+<div class="subject-option">One thing most builders don't know about sourcing stone locally</div>
+</div>
+<p style="font-family:'Courier New',monospace; font-size:10px; letter-spacing:2px; color:var(--granite); text-transform:uppercase; margin-bottom:12px;">Choose one variant:</p>
+<div class="email-variants">
+<button class="variant-btn active" onclick="switchVariant(event,'e1b','A')">Option A</button>
+<button class="variant-btn" onclick="switchVariant(event,'e1b','B')">Option B — Blount Direct</button>
+<button class="variant-btn" onclick="switchVariant(event,'e1b','C')">Option C — Pattern Interrupt</button>
+<button class="variant-btn" onclick="switchVariant(event,'e1b','D')">Option D — Social Proof</button>
+<button class="variant-btn" onclick="switchVariant(event,'e1b','E')">Option E — Breakup</button>
+</div>
+<div class="email-body-text" id="e1b-A">Hi [First Name],
+
+I sent over our brochure last week and wanted to follow up in case it got buried.
+
+We work with a handful of custom builders in Michigan who want a stone source they don't have to babysit — consistent material, reliable lead times, and someone who picks up the phone. If that sounds familiar, it's worth a short conversation.
+
+The brochure is attached again here. Would you have 15 minutes this week to connect after you've had a chance to look it over?
+
+Steve Miller
+The Stone Mill, Inc.
+(616) 835-5289</div>
+<div class="email-body-text hidden" id="e1b-B">Hi [First Name],
+
+I reached out last week. You opened the email but I haven't heard back — I'm going to assume you just got busy.
+
+I'll keep it short: we quarry and process natural stone in Michigan and supply custom builders who need a consistent, local source. No middlemen, no surprises on lead times.
+
+I've re-attached the brochure. Are you open to a quick call this week?
+
+Steve Miller
+The Stone Mill, Inc.
+(616) 835-5289</div>
+<div class="email-body-text hidden" id="e1b-C">[First Name],
+
+Most builders I talk to are either frustrated with long lead times or locked into a supplier they don't love. Sound familiar?
+
+That's the exact problem The Stone Mill was built to solve. We're a Michigan quarry — we control the material, we control the timeline, and we're not going anywhere.
+
+The brochure I sent covers it all. Worth 15 minutes to talk through it together?
+
+Steve Miller
+The Stone Mill, Inc.
+(616) 835-5289</div>
+<div class="email-body-text hidden" id="e1b-D">Hi [First Name],
+
+The builders we work with tell us the same thing: once they switched to a direct quarry source, they stopped worrying about stone. Consistent spec, reliable delivery, and a real person to call when something comes up.
+
+I know you saw what I sent. I'd love to walk you through the brochure together — 15 minutes, I'll answer whatever questions come up.
+
+I have time Thursday or Friday morning. Which works better?
+
+Steve Miller
+The Stone Mill, Inc.
+(616) 835-5289</div>
+<div class="email-body-text hidden" id="e1b-E">[First Name],
+
+I don't want to keep reaching out if the timing is just off. But before I close your file, I want to make sure you've had a real chance to flip through the brochure — it answers most of the questions builders have up front.
+
+It's attached again. If now's not the right time, just say so and I'll circle back in a few months. No hard feelings either way.
+
+Steve Miller
+The Stone Mill, Inc.
+(616) 835-5289</div>
+</div>
+</div>
+
+<div class="email-card">
+<div class="email-card-header" onclick="toggleEmail('e1c')">
+<h3>Day 18 — Final Touch</h3>
+<span class="trigger-tag">No reply to any prior email</span>
+</div>
+<div class="email-card-body" id="e1c">
+<div class="subject-options">
+<div class="so-label">Subject Line</div>
+<div class="subject-option preferred">★ Before I close your file, [First Name]</div>
+</div>
+<div class="email-body-text">[First Name],
+
+I've reached out a few times and haven't heard back. I won't keep filling your inbox.
+
+Before I stop, I want to leave you with one thing: if you ever spec stone on a project and want to talk to the source directly — no distributor markup, no middleman — I'm here.
+
+The brochure's attached. You know where to find me.
+
+Steve Miller
+The Stone Mill, Inc.
+(616) 835-5289</div>
+</div>
+</div>
+
+<!-- Sequence 2 -->
+<div class="section-head"><span class="icon">🌱</span><h2>Sequence 2 — Nurture</h2><div class="divider"></div></div>
+<p style="color:var(--granite); font-size:12px; font-family:'Courier New',monospace; letter-spacing:1px; margin-bottom:16px;">STAGE 03 · MONTHLY · NEVER PITCHY — ALWAYS VALUABLE</p>
+
+<div class="seq-block">
+<div class="seq-header" onclick="toggleSeq(this)">
+<h3>Monthly Nurture Cadence</h3>
+<span class="seq-tag">Repeats every 6 months ↺</span>
+</div>
+<div class="seq-body">
+<div class="seq-day"><span class="day-badge">Month 1</span><p><strong>Welcome + brochure.</strong> "Wanted to make sure you had our full catalog." Personal note, no pitch.</p></div>
+<div class="seq-day"><span class="day-badge">Month 2</span><p><strong>Project photo.</strong> Recent Stone Mill install — match the style to their work if you can. Two sentences, one image.</p></div>
+<div class="seq-day"><span class="day-badge">Month 3</span><p><strong>"Stone of the season."</strong> One product, one story. What makes it special, where it fits.</p></div>
+<div class="seq-day"><span class="day-badge">Month 4</span><p><strong>Builder feature.</strong> Share a completed project with another builder's name (with permission). Social proof without bragging.</p></div>
+<div class="seq-day"><span class="day-badge">Month 5</span><p><strong>Design trend insight.</strong> Something from Houzz or a trade show. Positions you as informed, not just a supplier.</p></div>
+<div class="seq-day"><span class="day-badge">Month 6</span><p><strong>Personal check-in call + email.</strong> "Starting anything new this season?" Triggers a reply if there's a project coming.</p></div>
+</div>
+</div>
+
+<!-- Sequence 3 -->
+<div class="section-head"><span class="icon">🤝</span><h2>Sequence 3 — Post-Sale Retention</h2><div class="divider"></div></div>
+<p style="color:var(--granite); font-size:12px; font-family:'Courier New',monospace; letter-spacing:1px; margin-bottom:16px;">STAGE 05/07 · STARTS AFTER FIRST ORDER</p>
+
+<div class="seq-block">
+<div class="seq-header" onclick="toggleSeq(this)">
+<h3>Post-Sale Retention Cadence</h3>
+<span class="seq-tag">Year 1 + ongoing</span>
+</div>
+<div class="seq-body">
+<div class="seq-day"><span class="day-badge">Week 2</span><p><strong>Delivery check-in.</strong> "Stone arrived okay? Any questions from the crew?"</p></div>
+<div class="seq-day"><span class="day-badge">Week 6</span><p><strong>Install check-in + photo request.</strong> "How's it looking? Would love a photo for the portfolio."</p></div>
+<div class="seq-day"><span class="day-badge">Month 3</span><p><strong>Quarterly business call.</strong> "What are you building this season?" This is where referrals come from.</p></div>
+<div class="seq-day"><span class="day-badge">Month 6</span><p><strong>New product preview.</strong> "We just brought in a new limestone — thought of you."</p></div>
+<div class="seq-day"><span class="day-badge">Month 9</span><p><strong>"What's coming up?" call.</strong> Check the pipeline. Stay first in mind.</p></div>
+<div class="seq-day"><span class="day-badge">Month 12</span><p><strong>Annual relationship note.</strong> Handwritten or personal email. Not a pitch. A thank-you.</p></div>
+<div class="seq-day"><span class="day-badge">Referral ask</span><p><strong>Tied to the install photo moment.</strong> "Who else builds at this level that should know us?" Ask when they're proud — right after a great install.</p></div>
+</div>
+</div>
+
+</div>
+
+<!-- ===== CONTENT ENGINE ===== -->
+<div class="panel" id="tab-content">
+
+<div class="coach-box" style="margin-top:24px">
+<div class="coach-label">Roff-Marsh: Marketing Does the Warming</div>
+<p>Roff-Marsh's rule: Salespeople should only talk to prospects who are ready to have a sales conversation. Everything before that — awareness, education, credibility — belongs to marketing. For Stone Mill right now, that's content Steve creates once and deploys automatically.<br><br>
+You don't need to post every day. You need the right pieces in the right places so that when a builder or designer is researching stone, they find The Stone Mill and they find someone who clearly knows what they're talking about.</p>
+</div>
+
+<div class="section-head"><span class="icon">📸</span><h2>The Core Content Stack</h2><div class="divider"></div></div>
+
+<div class="card">
+<div class="tag">Most Important</div>
+<h3>The Project Gallery</h3>
+<ul>
+<li>Every completed install gets photographed</li>
+<li>Photo + 2-sentence story on website and Instagram</li>
+<li>Tag builder/architect when possible</li>
+<li>Categorize by application: exterior, fireplace, feature wall, outdoor</li>
+<li>This is your proof — it sells more than anything you say</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>The Stone Education Series</h3>
+<ul>
+<li>"Thin veneer vs. full bed — when does it matter?"</li>
+<li>"How Michigan stone is quarried" (Steve on camera)</li>
+<li>"What makes natural stone different in 20 years"</li>
+<li>"How to spec stone on a custom home project"</li>
+<li>Each piece positions you as the expert, not just a supplier</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Monthly Email (The Nurture Engine)</h3>
+<ul>
+<li>One photo, one story, one idea — that's it</li>
+<li>Sent to entire HubSpot Stage 03 + 07 list</li>
+<li>Never pitchy — always valuable</li>
+<li>Stone Mill voice: plain, proud, no hype</li>
+<li>Goal: stay top of mind until they have a project</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>The One-Page Digital Brochure</h3>
+<ul>
+<li>Stone Mill story, Michigan quarry, product overview</li>
+<li>2–3 project photos that represent your best work</li>
+<li>One customer quote</li>
+<li>Contact info + sample request CTA</li>
+<li>Sent with every cold outreach email</li>
+</ul>
+</div>
+
+<div class="section-head"><span class="icon">📡</span><h2>Content Channels</h2><div class="divider"></div></div>
+<table>
+<thead><tr><th>Channel</th><th>Content Type</th><th>Frequency</th><th>Goal</th></tr></thead>
+<tbody>
+<tr><td><strong>Instagram</strong></td><td>Project photos, quarry footage, stone close-ups</td><td>3x/week</td><td>Credibility + discovery</td></tr>
+<tr><td><strong>LinkedIn</strong></td><td>Builder/architect tags, project stories, stone education</td><td>2x/week</td><td>Relationship + referrals</td></tr>
+<tr><td><strong>Email (HubSpot)</strong></td><td>Monthly nurture: one photo, one story</td><td>Monthly</td><td>Top of mind until project starts</td></tr>
+<tr><td><strong>Website</strong></td><td>Project gallery, product pages, stone education articles</td><td>After each project</td><td>Credibility + SEO</td></tr>
+<tr><td><strong>Houzz</strong></td><td>Project portfolio photos</td><td>After each project</td><td>Discovery + referrals</td></tr>
+</tbody>
+</table>
+
+</div>
+
+<!-- ===== ROLES ===== -->
+<div class="panel" id="tab-roles">
+
+<div class="coach-box" style="margin-top:24px">
+<div class="coach-label">Now vs. November vs. Full Machine</div>
+<p>Roff-Marsh identifies three distinct roles. Right now Steve does all three. By November the foundation is built so the first hire (a Sales Process Coordinator) can step in and free Steve to focus only on qualified conversations.</p>
+</div>
+
+<div class="section-head"><span class="icon">👤</span><h2>The Three Roles</h2><div class="divider"></div></div>
+
+<div class="role-card">
+<div class="role-title">Role 1 — Salesperson</div>
+<div class="role-who">→ Steve now + always</div>
+<ul>
+<li>Qualified conversations only</li>
+<li>Stage 04 deals — project scoping, proposals</li>
+<li>Closing and relationship management</li>
+<li>Customer retention — quarterly calls</li>
+<li>Referral asks post-install</li>
+<li>Industry relationships, trade shows</li>
+</ul>
+</div>
+
+<div class="role-card hire">
+<div class="role-title">Role 2 — Sales Process Coordinator</div>
+<div class="role-who">→ Steve now → Hire #1 by Nov</div>
+<ul>
+<li>Load contacts into HubSpot</li>
+<li>Run outbound sequences (calls + emails)</li>
+<li>Manage gatekeeper navigation</li>
+<li>Schedule Steve's qualified calls</li>
+<li>Ship sample boxes, track follow-ups</li>
+<li>Keep HubSpot current and clean</li>
+</ul>
+</div>
+
+<div class="role-card" style="border-top-color:var(--sand)">
+<div class="role-title" style="color:var(--sand)">Role 3 — Marketing / Content</div>
+<div class="role-who">→ Steve now → Part-time / contractor</div>
+<ul>
+<li>Project photography coordination</li>
+<li>Monthly email creation + deployment</li>
+<li>Social media posting</li>
+<li>Website gallery updates</li>
+<li>Sales PDF and materials</li>
+<li>Houzz and directory presence</li>
+</ul>
+</div>
+
+<div class="section-head"><span class="icon">🚀</span><h2>What Gets Handed Off First</h2><div class="divider"></div></div>
+<p style="color:var(--sand); font-size:13px; margin-bottom:12px;">Every hour Steve spends on coordination tasks is an hour not spent on a Stage 04 deal.</p>
+<table>
+<thead><tr><th>Task</th><th>Time/Week</th><th>Who Takes It</th><th>When</th></tr></thead>
+<tbody>
+<tr><td>Loading contacts into HubSpot</td><td>2–3 hrs</td><td>Sales Process Coordinator</td><td>Day 1 of hire</td></tr>
+<tr><td>Stage 01–02 cold calls</td><td>5–7 hrs</td><td>Sales Process Coordinator</td><td>After training</td></tr>
+<tr><td>Sample box packing + shipping</td><td>1–2 hrs</td><td>Sales Process Coordinator</td><td>Day 1 of hire</td></tr>
+<tr><td>HubSpot data entry + logging</td><td>2–3 hrs</td><td>Sales Process Coordinator</td><td>Day 1 of hire</td></tr>
+<tr><td>Social media posting</td><td>2–3 hrs</td><td>Part-time content person</td><td>Month 2–3</td></tr>
+<tr><td>Monthly email build</td><td>1–2 hrs</td><td>Part-time content person</td><td>Month 2–3</td></tr>
+</tbody>
+</table>
+
+</div>
+
+<!-- ===== TO NOVEMBER ===== -->
+<div class="panel" id="tab-november">
+
+<div class="coach-box" style="margin-top:24px">
+<div class="coach-label">Foundation Built by Nov 1, 2026</div>
+<p><strong>HubSpot:</strong> Pipeline live, all stages configured, 100+ contacts loaded and in sequence, weekly dashboard habit established.<br><br>
+<strong>Outbound:</strong> Cold call system running — minimum 10 dials/day, 3 days/week. 50+ prospects in Stage 03 (samples out).<br><br>
+<strong>Content:</strong> Monthly email running. Project gallery live. One-page digital brochure done. LinkedIn active.</p>
+</div>
+
+<div class="section-head"><span class="icon">📅</span><h2>Month-by-Month Build Plan</h2><div class="divider"></div></div>
+
+<div class="month-block">
+<div class="month-header open" onclick="toggleMonth(this)"><h3>June 2026</h3><span class="month-theme">Infrastructure Month</span><span class="arrow">▼</span></div>
+<div class="month-body open"><ul>
+<li>Cold call playbook built ✓</li>
+<li>Configure HubSpot pipeline — all 7 stages</li>
+<li>Add custom contact + deal properties</li>
+<li>Build the 3 email sequences in HubSpot</li>
+<li>Load first 50 contacts from Cowork research list</li>
+<li>Create the one-page Stone Mill digital brochure</li>
+<li>Begin daily call block — 10 dials, 3x/week</li>
+</ul></div>
+</div>
+
+<div class="month-block">
+<div class="month-header" onclick="toggleMonth(this)"><h3>July 2026</h3><span class="month-theme">Outbound Engine Month</span><span class="arrow">▼</span></div>
+<div class="month-body"><ul>
+<li>Load next 50+ contacts from Cowork list</li>
+<li>All Stage 01 contacts contacted at least once</li>
+<li>First sample boxes shipped</li>
+<li>First monthly email sent to all Stage 03 contacts</li>
+<li>HubSpot dashboard: review every Friday (30 min)</li>
+<li>LinkedIn: connect with every contacted prospect</li>
+<li><strong>Target:</strong> 5+ contacts moved to Stage 03</li>
+</ul></div>
+</div>
+
+<div class="month-block">
+<div class="month-header" onclick="toggleMonth(this)"><h3>August 2026</h3><span class="month-theme">Content &amp; Proof Month</span><span class="arrow">▼</span></div>
+<div class="month-body"><ul>
+<li>Get 3–5 project install photos for the gallery</li>
+<li>Post first stone education piece (LinkedIn + website)</li>
+<li>Second monthly email deployed</li>
+<li>Review Stage 03 pipeline — re-contact anyone 30+ days silent</li>
+<li>First Stage 04 deal in the pipeline (target)</li>
+<li>Evaluate: is the call script working? Adjust one thing.</li>
+<li>Expand contact list — new geography or builder type</li>
+</ul></div>
+</div>
+
+<div class="month-block">
+<div class="month-header" onclick="toggleMonth(this)"><h3>September 2026</h3><span class="month-theme">Pipeline Review &amp; Optimization</span><span class="arrow">▼</span></div>
+<div class="month-body"><ul>
+<li>Full pipeline audit: what's stalled and why?</li>
+<li>Run re-engagement push on all Stage 02 contacts silent 60+ days</li>
+<li>Build the Houzz project portfolio (5+ projects)</li>
+<li>Draft Sales Process Coordinator job description</li>
+<li>Begin tracking KPIs weekly: dials, conversations, Stage 03 moves</li>
+<li>Third monthly email + seasonal content (fall/fireplace season)</li>
+<li><strong>Target:</strong> 2+ active Stage 04 deals</li>
+</ul></div>
+</div>
+
+<div class="month-block">
+<div class="month-header" onclick="toggleMonth(this)"><h3>October 2026</h3><span class="month-theme">Scale Preparation Month</span><span class="arrow">▼</span></div>
+<div class="month-body"><ul>
+<li>Document every process: call script, HubSpot workflow, sample process</li>
+<li>Build the Sales Process Coordinator training guide</li>
+<li>Interview first Sales Process Coordinator candidate(s)</li>
+<li>Fourth monthly email — year-end project pipeline theme</li>
+<li>First closed sale from the machine (target)</li>
+<li>Get referral from first closed customer</li>
+<li>Review: what content is getting engagement? Double down.</li>
+</ul></div>
+</div>
+
+<div class="month-block">
+<div class="month-header" onclick="toggleMonth(this)"><h3>November 2026</h3><span class="month-theme">Foundation Complete — Machine Handed Off</span><span class="arrow">▼</span></div>
+<div class="month-body"><ul>
+<li>Sales Process Coordinator hired and trained</li>
+<li>Coordinator owns Stage 01–02 outbound — Steve only takes Stage 04 calls</li>
+<li>100+ contacts in HubSpot across all pipeline stages</li>
+<li>Monthly email running automatically</li>
+<li>Project gallery live with 10+ projects</li>
+<li>KPI dashboard reviewed weekly</li>
+<li>Machine is documented, repeatable, and growing without Steve's daily management</li>
+</ul></div>
+</div>
+
+</div>
+
+<!-- ===== METRICS ===== -->
+<div class="panel" id="tab-metrics">
+
+<div class="metrics" style="margin-top:24px">
+<div class="metric"><span class="num">10</span><span class="label">Dials / Day</span></div>
+<div class="metric"><span class="num">30%</span><span class="label">Conversation Rate</span></div>
+<div class="metric"><span class="num">40%</span><span class="label">Sample Rate</span></div>
+<div class="metric"><span class="num">25%</span><span class="label">Opportunity Rate</span></div>
+</div>
+
+<div class="section-head"><span class="icon">📊</span><h2>Weekly Dashboard</h2><div class="divider"></div></div>
+
+<div class="card">
+<h3>Activity — Leading Indicators (Track Weekly)</h3>
+<ul>
+<li>Total dials this week</li>
+<li>Live conversations this week</li>
+<li>New contacts added to HubSpot</li>
+<li>Sample boxes shipped</li>
+<li>Stage 04 calls held</li>
+<li>Emails sent (sequences)</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Pipeline — Lagging Indicators (Track Weekly)</h3>
+<ul>
+<li>Total contacts by stage</li>
+<li>Stage 03 contacts 30+ days silent (need re-touch)</li>
+<li>Active Stage 04 deals + total estimated value</li>
+<li>Deals closed this month</li>
+<li>Revenue recognized vs. target</li>
+<li>Stalled deals — what's the blocker?</li>
+</ul>
+</div>
+
+<div class="coach-box">
+<div class="coach-label">The One Number That Matters Most Right Now</div>
+<p>How many contacts moved from Stage 02 → Stage 03 (samples sent) this week? That is the output of the cold call system and the input to the revenue pipeline. If that number is zero, nothing else works.</p>
+</div>
+
+<div class="section-head"><span class="icon">💰</span><h2>Revenue Math — Path from $1.7M</h2><div class="divider"></div></div>
+<table>
+<thead><tr><th>Stage</th><th>Annual Volume Needed</th><th>How to Get There</th></tr></thead>
+<tbody>
+<tr><td><strong>Dials</strong></td><td>~3,000 / year</td><td>10/day × 3 days/week × 50 weeks</td></tr>
+<tr><td><strong>Conversations</strong></td><td>~900 / year</td><td>30% of dials reach a live person</td></tr>
+<tr><td><strong>Samples Sent</strong></td><td>~360 / year</td><td>40% of conversations result in sample request</td></tr>
+<tr><td><strong>Active Opportunities</strong></td><td>~90 / year</td><td>25% of sample contacts have a project</td></tr>
+<tr><td><strong>Closed Sales</strong></td><td>~45 / year</td><td>50% close rate on qualified opportunities</td></tr>
+<tr><td><strong>Revenue Impact</strong></td><td>~$1.35M added</td><td>45 deals × $30K avg deal size</td></tr>
+</tbody>
+</table>
+<p style="color:var(--granite); font-size:12px; margin-top:8px; font-style:italic;">Conservative estimates based on Blount's benchmarks. Conversion rates improve significantly as relationships deepen and referrals come in.</p>
+
+</div>
+
+<script>
+function showTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toggleStage(id) {
+  const el = document.getElementById(id);
+  const isOpen = el.classList.contains('open');
+  document.querySelectorAll('.stage-detail').forEach(d => d.classList.remove('open'));
+  if (!isOpen) el.classList.add('open');
+}
+
+function toggleEmail(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+}
+
+function switchVariant(e, emailId, variant) {
+  e.stopPropagation();
+  const body = document.getElementById(emailId);
+  body.querySelectorAll('.email-body-text').forEach(t => t.classList.add('hidden'));
+  body.querySelectorAll('.variant-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(emailId + '-' + variant).classList.remove('hidden');
+  e.target.classList.add('active');
+}
+
+function toggleSeq(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+function toggleMonth(header) {
+  const body = header.nextElementSibling;
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.month-body').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.month-header').forEach(h => h.classList.remove('open'));
+  if (!isOpen) {
+    body.classList.add('open');
+    header.classList.add('open');
+  }
+}
+</script>
+</body>
+</html>
